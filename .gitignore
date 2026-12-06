@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local database
+db.sqlite3
+
+# Private documents
+media/
+private_uploads/
+
+# Editor files
+.vscode/
+
+# Logs
+*.log
+
+# Test cache
+.pytest_cache/
+.coverage
