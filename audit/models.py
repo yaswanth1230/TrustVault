@@ -3,7 +3,7 @@ import hmac
 import json
 
 from django.conf import settings
-from django.db import models, transaction
+from django.db import models, transaction, connection
 from django.utils import timezone
 
 
@@ -104,6 +104,14 @@ class AuditLog(models.Model):
             )
 
         with transaction.atomic():
+
+            if connection.vendor == "postgresql":
+                with connection.cursor() as cursor:
+                    cursor.execute(
+                        "SELECT pg_advisory_xact_lock(%s)",
+                        [82736401]
+                    )
+
 
             previous = AuditLog.objects.order_by(
                 '-id'

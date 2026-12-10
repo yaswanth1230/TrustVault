@@ -81,3 +81,12 @@ class DocumentPermission(models.Model):
                 name='valid_document_permission'
             ),
         ]
+
+
+class StoredPDF(models.Model):
+    name = models.CharField(
+        max_length=255,
+        primary_key=True
+    )
+    content = models.BinaryField()
+    size = models.PositiveIntegerField()

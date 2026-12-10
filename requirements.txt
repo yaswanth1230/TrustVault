@@ -1,12 +1,16 @@
 asgiref==3.13.0
+dj-database-url==3.1.2
 Django==5.2.20
 flatbuffers==25.12.19
+gunicorn==27.0.1
 networkx==3.7
 numpy==2.5.5
 onnxruntime==1.32.0
 packaging==26.4
 protobuf==7.36.2
 psutil==7.2.2
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pymupdf==2.2
 pymupdf4llm==2.2
 pymupdf_layout==2.2
@@ -15,3 +19,4 @@ PyYAML==6.0.4
 sqlparse==0.6.1
 tabulate==0.10.0
 tzdata==2026.6
+whitenoise==6.12.0
