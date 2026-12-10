@@ -3,54 +3,120 @@
 ## Objective
 
 Protect confidential documents against unauthorized access,
-modification, disclosure and misuse.
+disclosure, modification and misuse.
 
-## Threats and Mitigations
+## Trust Boundaries
 
-| Threat | Mitigation |
-|---|---|
-| Unauthorized document access | Authentication and server-side authorization |
-| Document ID manipulation | UUID identifiers and permission checks |
-| Access after revocation | Permission validation on protected requests |
-| Unauthorized downloads | Separate view and download permissions |
-| Unauthorized sharing | Document ownership verification |
-| Unauthorized deletion | Ownership verification and soft deletion |
-| Audit log manipulation | Audit event recording; stronger integrity controls require verification |
-| SQL injection | Django ORM and parameterized queries |
-| CSRF attacks | Django CSRF middleware |
-| Unsafe file uploads | PDF validation, size limits and parsing checks |
-| Session hijacking | Secure production cookies and HTTPS configuration |
-| Clickjacking | X-Frame-Options DENY |
-| MIME sniffing | Content-Type nosniff protection |
-| Private file exposure | Private storage and authorized file access |
-| Browser caching | Cache-control on protected document responses |
+- Unauthenticated visitors
+- Authenticated document owners
+- Authorized document recipients
+- Unauthorized authenticated users
+- Application administrators
+- Database and hosting infrastructure
 
-## Security Testing
+Client-side requests are treated as untrusted.
+Authorization decisions are enforced on the server.
 
-- Automated tests executed: 34
-- Passed: 34
+## Threats, Mitigations and Verification
+
+| Threat | Mitigation | Verification |
+|---|---|---|
+| Anonymous document access | Authentication required | Anonymous access tests |
+| IDOR and UUID manipulation | Server-side permission checks | Unauthorized document access tests |
+| Access after revocation | Permission checks on subsequent requests | Revoked preview, page and download tests |
+| Unauthorized downloads | Separate view and download permissions | View-only download denial tests |
+| Unauthorized sharing | Document ownership verification | Non-owner sharing tests |
+| Unauthorized deletion | Ownership checks and soft deletion | Non-owner deletion tests |
+| Direct private file access | Non-public document storage | Direct file access denial tests |
+| Audit event omission | Explicit logging of protected actions | Audit event count tests |
+| Audit modification | HMAC-SHA256 hash chaining | Hash integrity tests |
+| Audit record deletion | Model restrictions and database triggers | Audit deletion protection tests |
+| Audit record updates | Database triggers and model restrictions | Audit update protection tests |
+| Unauthorized audit visibility | User and document-owner filtering | Audit visibility tests |
+| Admin audit modification | Read-only Django administration | Admin permission tests |
+| SQL injection | Django ORM | Framework-level mitigation |
+| CSRF attacks | Django CSRF middleware | CSRF protection test |
+| Unsafe file uploads | PDF validation and parsing checks | PDF upload validation tests |
+| Session interception | HTTPS and secure cookies | Production configuration review |
+| Clickjacking | X-Frame-Options DENY | Configuration review |
+| MIME sniffing | Content-Type nosniff protection | Configuration review |
+| Browser caching | Cache-control on protected responses | Preview cache-control test |
+
+## Challenge Security Gates
+
+### G1 - Unauthorized Access
+
+Authentication and server-side authorization protect
+document preview, page rendering and download endpoints.
+
+### G2 - Revocation
+
+Permissions are checked on subsequent protected requests.
+Revoked users cannot continue accessing protected documents
+through previously known URLs.
+
+### G3 - Permission Enforcement
+
+View-only and download permissions are enforced separately
+on the server.
+
+### G4 - Owner Control
+
+Document ownership is verified before sharing,
+permission changes, revocation and deletion.
+
+### G5 - Audit Integrity
+
+Audit events record the actor, action, document and timestamp.
+
+Audit protection includes:
+
+- HMAC-SHA256 entry hashes.
+- Previous-entry hash linking.
+- Database-level update and deletion restrictions.
+- Read-only administration.
+- Audit integrity verification command.
+- Owner-scoped audit visibility.
+
+## Automated Security Test Results
+
+- Total tests: 53
+- Passed: 53
 - Failed: 0
+
+These results are from local automated test execution.
+They do not constitute an independent penetration test.
 
 ## Residual Risks
 
 - Screenshots and external camera recording.
 - Previously downloaded documents.
-- Compromised user credentials.
-- Privileged administrator or database access.
+- Compromised credentials.
+- Privileged database or infrastructure access.
 - Denial-of-service attacks.
+- Audit tail truncation without an external checkpoint.
+- Historical audit verification after signing-secret rotation.
+- Historical records created before hash-chain migration
+  cannot be independently proven authentic.
+- Concurrent audit writes have not been stress-tested.
+- Filesystem writes are not fully transactional with database writes.
 - Hosting and infrastructure misconfiguration.
 
-## Deployment Requirements
+## Deployment Security
 
-- Disable DEBUG.
-- Configure HTTPS.
-- Protect environment variables.
-- Configure trusted hosts.
-- Use persistent private document storage.
-- Maintain database backups.
-- Review HSTS settings before enabling preload.
+- DEBUG disabled.
+- HTTPS enabled.
+- Secret key stored in a restricted environment file.
+- Explicit allowed host configuration.
+- Persistent SQLite database.
+- Private document storage.
+- No public mapping for uploaded documents.
+- HSTS subdomain and preload settings deferred.
 
 ## Verification Status
 
-Application-level automated security testing completed.
-Live infrastructure security verification is pending.
+Local automated security testing completed successfully.
+Production deployment completed and website accessibility
+was confirmed by the developer.
+
+Full manual production security testing remains incomplete.

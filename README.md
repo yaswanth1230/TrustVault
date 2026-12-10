@@ -2,7 +2,11 @@
 
 TrustVault is a secure document-sharing web application
 designed to protect sensitive documents through server-side
-authorization, permission management and audit logging.
+authorization, permission management and tamper-evident audit logging.
+
+## Live Application
+
+https://yaswanth1230.pythonanywhere.com/
 
 ## Features
 
@@ -12,12 +16,16 @@ authorization, permission management and audit logging.
 - UUID-based document identification
 - Server-side PDF preview
 - View-only and download permissions
-- Secure document sharing
+- Owner-controlled document sharing
 - Immediate access revocation
 - Soft deletion
-- Audit logging
+- Append-only audit logging
+- HMAC-SHA256 audit hash chaining
+- Audit integrity verification
+- Database-level audit modification protection
+- Read-only audit administration
 - CSRF protection
-- Production security configuration
+- HTTPS production configuration
 
 ## Technology Stack
 
@@ -25,6 +33,7 @@ authorization, permission management and audit logging.
 - Backend: Python and Django
 - Database: SQLite
 - PDF Processing: PyMuPDF
+- Hosting: PythonAnywhere
 - Version Control: Git and GitHub
 
 ## Installation
@@ -45,26 +54,63 @@ authorization, permission management and audit logging.
 
    python manage.py runserver
 
+## Security Architecture
+
+- Documents are stored outside publicly served static directories.
+- Every protected document request checks server-side permissions.
+- Document owners control sharing and revocation.
+- View-only users cannot access the download endpoint.
+- Revoked permissions are checked on subsequent requests.
+- Audit records are linked using HMAC-SHA256 hashes.
+- Database triggers prevent ordinary audit updates and deletions.
+- Audit records are read-only through Django administration.
+
 ## Security Testing
 
-Run the automated tests:
+Run automated tests:
 
     python manage.py test
 
-The latest recorded test execution passed all 34 tests.
+Latest local automated test results:
+
+- Total tests: 53
+- Passed: 53
+- Failed: 0
+
+## Audit Integrity Verification
+
+Run:
+
+    python manage.py verify_audit
+
+This command validates the audit hash chain and detects
+inconsistent or modified records.
+
+## Production Deployment
+
+- Hosting: PythonAnywhere
+- Python version: 3.13
+- Database: Persistent SQLite
+- DEBUG: False
+- HTTPS enabled
+- Private document storage
+- Environment-based secret management
 
 ## Security Limitations
 
-- View-only permissions cannot completely prevent screenshots.
+- View-only access cannot prevent screenshots or camera recording.
 - Revocation cannot recover previously downloaded documents.
-- Audit logging does not guarantee tamper-proof storage.
-- Production deployment requires HTTPS and persistent storage.
-- HSTS subdomain and preload settings require domain verification.
+- Privileged infrastructure administrators may bypass database protections.
+- Audit tail truncation cannot be detected reliably without an external checkpoint.
+- Changing the audit signing secret affects historical verification.
+- HSTS subdomain and preload settings remain deferred.
+- Full manual production security testing has not been completed.
+- Free hosting requires periodic renewal.
 
 ## Project Status
 
-Core application implementation and automated security
-testing completed.
-
-Production deployment and live environment verification
-are pending.
+Core implementation completed.
+All 53 local automated tests passed.
+Production deployment completed.
+The public application is accessible.
+Full manual live security verification remains incomplete.
