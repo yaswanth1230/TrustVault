@@ -140,30 +140,29 @@ MEDIA_ROOT = BASE_DIR / 'private_uploads'
 # ==========================================
 
 SESSION_COOKIE_HTTPONLY = True
-
 SESSION_COOKIE_SAMESITE = 'Lax'
-
 CSRF_COOKIE_SAMESITE = 'Lax'
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
-
 X_FRAME_OPTIONS = 'DENY'
-
 SECURE_REFERRER_POLICY = 'same-origin'
 
-# Production-only security settings
+# Production security
 
-if not DEBUG:
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
-    SECURE_SSL_REDIRECT = True
+SECURE_HSTS_SECONDS = 3600 if not DEBUG else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
 
-    SESSION_COOKIE_SECURE = True
+# Deployment static files
 
-    CSRF_COOKIE_SECURE = True
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-    SECURE_HSTS_SECONDS = 3600
 
-    # ==========================================
+# ==========================================
 # Production Security Configuration
 # ==========================================
 

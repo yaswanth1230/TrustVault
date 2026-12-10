@@ -27,3 +27,5 @@ private_uploads/
 # Test cache
 .pytest_cache/
 .coverage
+# Collected static files
+staticfiles/
