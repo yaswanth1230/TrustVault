@@ -3,6 +3,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.cache import never_cache
+from django.db.models import Q
 
 from audit.models import AuditLog
 from documents.models import Document, DocumentPermission
@@ -51,11 +52,12 @@ def dashboard(request):
     ).order_by('-granted_at')
 
     activity_logs = AuditLog.objects.filter(
-        user=request.user
+        Q(user=request.user) |
+        Q(document__owner=request.user)
     ).select_related(
         'user',
         'document'
-    ).order_by('-timestamp')[:50]
+    ).order_by('-timestamp', '-id')
 
     return render(
         request,

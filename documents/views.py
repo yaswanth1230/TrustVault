@@ -13,6 +13,7 @@ from django.db import transaction
 
 @login_required
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def upload_document(request):
 
     if request.method == 'POST':
@@ -169,8 +170,17 @@ def preview_page(request, document_id, page_number):
                     matrix=pymupdf.Matrix(scale, scale)
                 )
 
+                image_data = pixmap.tobytes("png")
+
+                log_activity(
+                    request=request,
+                    action='view',
+                    document=document,
+                    description=f'PDF page {page_number} viewed.'
+                )
+
                 return HttpResponse(
-                    pixmap.tobytes("png"),
+                    image_data,
                     content_type="image/png"
                 )
 
@@ -227,6 +237,7 @@ def download_document(request, document_id):
 @login_required
 @require_http_methods(["GET", "POST"])
 @never_cache
+@transaction.atomic
 def share_document(request, document_id):
 
     document = get_object_or_404(
@@ -289,6 +300,7 @@ def share_document(request, document_id):
 @login_required
 @require_http_methods(["POST"])
 @never_cache
+@transaction.atomic
 def revoke_access(request, document_id, permission_id):
 
     document = get_object_or_404(

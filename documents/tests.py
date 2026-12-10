@@ -514,3 +514,219 @@ class DocumentSecurityTests(TestCase):
         self.document.refresh_from_db()
 
         self.assertFalse(self.document.is_deleted)
+
+
+    def test_audit_upload_exactly_once(self):
+        self.client.force_login(self.owner)
+
+        before = AuditLog.objects.filter(
+            user=self.owner, action="upload"
+        ).count()
+
+        response = self.client.post(
+            reverse("upload_document"),
+            {
+                "title": "Audit Upload Test",
+                "file": SimpleUploadedFile(
+                    "audit.pdf",
+                    self.pdf_data,
+                    content_type="application/pdf"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        document = Document.objects.get(
+            owner=self.owner,
+            title="Audit Upload Test"
+        )
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner,
+                document=document,
+                action="upload"
+            ).count(), 1
+        )
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner, action="upload"
+            ).count(), before + 1
+        )
+
+    def test_audit_share_exactly_once(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            self.share_url,
+            {
+                "username": self.viewer.username,
+                "permission": "download"
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner,
+                document=self.document,
+                action="share"
+            ).count(), 1
+        )
+
+    def test_audit_revoke_exactly_once(self):
+        permission = self.grant_permission("download")
+        self.client.force_login(self.owner)
+
+        response = self.client.post(
+            reverse(
+                "revoke_access",
+                args=[self.document.id, permission.id]
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner,
+                document=self.document,
+                action="revoke"
+            ).count(), 1
+        )
+
+    def test_audit_preview_exactly_once(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(self.preview_url)
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner,
+                document=self.document,
+                action="view"
+            ).count(), 1
+        )
+
+    def test_audit_page_exactly_once(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(self.page_url)
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner,
+                document=self.document,
+                action="view"
+            ).count(), 1
+        )
+
+    def test_audit_download_exactly_once(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(self.download_url)
+        self.assertEqual(response.status_code, 200)
+        response.close()
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                user=self.owner,
+                document=self.document,
+                action="download"
+            ).count(), 1
+        )
+
+    def test_owner_can_see_document_audit(self):
+        self.grant_permission("view")
+        self.client.force_login(self.viewer)
+
+        response = self.client.get(self.preview_url)
+        self.assertEqual(response.status_code, 200)
+
+        entry = AuditLog.objects.get(
+            user=self.viewer,
+            document=self.document,
+            action="view"
+        )
+
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(entry, response.context["activity_logs"])
+
+    def test_outsider_cannot_see_document_audit(self):
+        entry = AuditLog.objects.create(
+            user=self.owner,
+            document=self.document,
+            action="view"
+        )
+
+        self.client.force_login(self.outsider)
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(entry, response.context["activity_logs"])
+
+    def test_admin_audit_is_read_only(self):
+        admin_user = User.objects.create_superuser(
+            username="audit_admin",
+            password="TestPassword@123"
+        )
+
+        entry = AuditLog.objects.create(
+            user=self.owner,
+            document=self.document,
+            action="view"
+        )
+
+        self.client.force_login(admin_user)
+
+        change_url = reverse(
+            "admin:audit_auditlog_change",
+            args=[entry.id]
+        )
+
+        delete_url = reverse(
+            "admin:audit_auditlog_delete",
+            args=[entry.id]
+        )
+
+        add_url = reverse("admin:audit_auditlog_add")
+
+        self.assertEqual(
+            self.client.get(change_url).status_code, 200
+        )
+
+        self.assertEqual(
+            self.client.post(
+                change_url, {"description": "Tampered"}
+            ).status_code, 403
+        )
+
+        self.assertEqual(
+            self.client.post(
+                delete_url, {"post": "yes"}
+            ).status_code, 403
+        )
+
+        self.assertEqual(
+            self.client.get(add_url).status_code, 403
+        )
+
+        entry.refresh_from_db()
+        self.assertNotEqual(entry.description, "Tampered")
+
+    def test_normal_user_cannot_access_admin_audit(self):
+        self.client.force_login(self.outsider)
+
+        response = self.client.get(
+            reverse("admin:audit_auditlog_changelist")
+        )
+
+        self.assertEqual(response.status_code, 302)

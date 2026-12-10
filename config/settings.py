@@ -182,3 +182,9 @@ SESSION_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = 'DENY'
 
 SECURE_REFERRER_POLICY = 'same-origin'
+
+# Serialize SQLite write transactions for audit chain integrity.
+DATABASES["default"].setdefault("OPTIONS", {}).update({
+    "transaction_mode": "IMMEDIATE",
+    "timeout": 20,
+})
