@@ -13,6 +13,7 @@ def record_login(sender, request, user, **kwargs):
 
     log_activity(
         request=request,
+        user=user,
         action='login',
         description='User logged in successfully.'
     )
@@ -25,6 +26,7 @@ def record_logout(sender, request, user, **kwargs):
 
         log_activity(
             request=request,
+            user=user,
             action='logout',
             description='User logged out successfully.'
         )

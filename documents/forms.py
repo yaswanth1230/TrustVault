@@ -1,3 +1,5 @@
+import pymupdf
+
 from django import forms
 from django.contrib.auth import get_user_model
 from .models import Document, DocumentPermission
@@ -16,6 +18,11 @@ class DocumentUploadForm(forms.ModelForm):
 
         file = self.cleaned_data['file']
 
+        if file.size == 0:
+            raise forms.ValidationError(
+                "Empty files are not allowed."
+            )
+
         if file.size > 10 * 1024 * 1024:
             raise forms.ValidationError(
                 "File size must not exceed 10 MB."
@@ -33,6 +40,40 @@ class DocumentUploadForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Invalid PDF document."
             )
+
+        try:
+            with pymupdf.open(
+                stream=file.read(),
+                filetype="pdf"
+            ) as pdf:
+
+                if not pdf.is_pdf:
+                    raise forms.ValidationError(
+                        "Invalid PDF document."
+                    )
+
+                if pdf.needs_pass or pdf.is_encrypted:
+                    raise forms.ValidationError(
+                        "Password-protected PDFs are not allowed."
+                    )
+
+                if pdf.is_repaired:
+                    raise forms.ValidationError(
+                        "Corrupted PDF documents are not allowed."
+                    )
+
+                if pdf.page_count < 1:
+                    raise forms.ValidationError(
+                        "PDF must contain at least one page."
+                    )
+
+        except (RuntimeError, ValueError, OSError):
+            raise forms.ValidationError(
+                "Invalid or corrupted PDF document."
+            )
+
+        finally:
+            file.seek(0)
 
         return file
 

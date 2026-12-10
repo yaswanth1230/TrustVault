@@ -5,6 +5,9 @@ from .models import AuditLog
 
 def get_client_ip(request):
 
+    if request is None:
+        return None
+
     raw_ip = request.META.get('REMOTE_ADDR')
 
     if not raw_ip:
@@ -20,12 +23,14 @@ def log_activity(
     request,
     action,
     document=None,
-    description=''
+    description='',
+    user=None
 ):
 
-    user = request.user
+    if user is None:
+        user = getattr(request, 'user', None)
 
-    if not user.is_authenticated:
+    if user is None or not user.is_authenticated:
         user = None
 
     return AuditLog.objects.create(
