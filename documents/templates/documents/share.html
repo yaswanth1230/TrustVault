@@ -1,0 +1,89 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container" style="max-width: 900px;">
+
+    <h1>Share Document</h1>
+
+    <p>Manage access to your private document.</p>
+
+    <h3>📄 {{ document.title }}</h3>
+
+    <hr>
+
+    <h2>Grant Access</h2>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="submit-button">
+            Share Document
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h2>Current Permissions</h2>
+
+    {% for permission in permissions %}
+
+        <div style="
+            padding: 20px;
+            margin: 15px 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+        ">
+
+            <h3>👤 {{ permission.user.username }}</h3>
+
+            <p>
+                Permission:
+                {{ permission.get_permission_display }}
+            </p>
+
+            <p>
+                Granted: {{ permission.granted_at }}
+            </p>
+<form method="POST"
+      action="{% url 'revoke_access' document.id permission.id %}"
+      onsubmit="return confirm('Are you sure you want to revoke access?');">
+
+    {% csrf_token %}
+
+    <button type="submit"
+            style="
+                background: #dc2626;
+                color: white;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                margin-top: 10px;
+            ">
+        Revoke Access
+    </button>
+
+</form>
+        </div>
+
+    {% empty %}
+
+        <p>This document has not been shared with anyone.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <a href="{% url 'dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

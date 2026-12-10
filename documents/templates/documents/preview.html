@@ -1,0 +1,62 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container" style="max-width: 1000px;">
+
+    <h1>📄 {{ document.title }}</h1>
+
+    <p>Secure Document Preview</p>
+
+    <p>Total Pages: {{ total_pages }}</p>
+
+    <a href="{% url 'dashboard' %}"
+       class="submit-button">
+        Back to Dashboard
+    </a>
+
+    {% if can_download %}
+
+        <a href="{% url 'download_document' document.id %}"
+           class="submit-button">
+            Download PDF
+        </a>
+
+    {% else %}
+
+        <p style="color: #facc15;">
+            🔒 View Only - Download not permitted
+        </p>
+
+    {% endif %}
+
+    <hr>
+
+    {% with ''|center:total_pages as pages %}
+
+        {% for page in pages %}
+
+            <div style="margin: 25px 0;">
+
+                <h3>Page {{ forloop.counter }}</h3>
+
+                <img
+                    src="{% url 'preview_page' document.id forloop.counter %}"
+                    alt="PDF Page {{ forloop.counter }}"
+                    loading="lazy"
+                    style="
+                        width: 100%;
+                        border: 1px solid #334155;
+                        border-radius: 8px;
+                    "
+                >
+
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+</div>
+
+{% endblock %}

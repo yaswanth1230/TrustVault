@@ -1,0 +1,33 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Upload Document</h1>
+
+    <p>Upload a private document to your TrustVault.</p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <p>Supported format: PDF (Maximum 10 MB)</p>
+
+        <button class="submit-button" type="submit">
+            Upload Document
+        </button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

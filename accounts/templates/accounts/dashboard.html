@@ -1,0 +1,326 @@
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<style>
+
+    .audit-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-weight: bold;
+        background-color: #1e3a8a;
+        color: #93c5fd;
+    }
+
+    .audit-upload,
+    .audit-download {
+        background-color: #14532d;
+        color: #86efac;
+    }
+
+    .audit-view,
+    .audit-share,
+    .audit-login,
+    .audit-logout {
+        background-color: #1e3a8a;
+        color: #93c5fd;
+    }
+
+    .audit-revoke,
+    .audit-permission_change {
+        background-color: #713f12;
+        color: #fde047;
+    }
+
+    .audit-access_denied,
+    .audit-delete {
+        background-color: #7f1d1d;
+        color: #fca5a5;
+    }
+
+</style>
+
+<div class="container" style="max-width: 900px;">
+
+    <h1>Welcome, {{ user.username }}!</h1>
+
+    <p>Manage your private documents securely.</p>
+
+    <a class="button" href="{% url 'upload_document' %}">
+        + Upload Document
+    </a>
+
+    <hr>
+
+    <h2>My Documents</h2>
+
+    {% for document in owned_documents %}
+
+        <div style="
+            padding: 20px;
+            margin: 15px 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+        ">
+
+            <h3>📄 {{ document.title }}</h3>
+
+            <p>
+                Uploaded: {{ document.uploaded_at }}
+            </p>
+
+            <p style="color: #4ade80;">
+                🔒 Private Document
+            </p>
+
+            <div style="
+                display: flex;
+                gap: 15px;
+                flex-wrap: wrap;
+            ">
+
+                <a href="{% url 'preview_document' document.id %}"
+                   class="submit-button">
+                    View PDF
+                </a>
+
+                <a href="{% url 'download_document' document.id %}"
+                   class="submit-button">
+                    Download PDF
+                </a>
+
+                <a href="{% url 'share_document' document.id %}"
+                   class="submit-button">
+                    Share Document
+                </a>
+
+                <form method="POST"
+                      action="{% url 'delete_document' document.id %}"
+                      style="margin: 0;"
+                      onsubmit="return confirm('Are you sure you want to delete this document?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="submit-button"
+                            style="background-color: #dc2626; color: white;">
+                        Delete Document
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>No documents uploaded yet.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <h2>Shared With Me</h2>
+
+    {% for shared in shared_documents %}
+
+        <div style="
+            padding: 20px;
+            margin: 15px 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+        ">
+
+            <h3>📄 {{ shared.document.title }}</h3>
+
+            <p>
+                Shared by: {{ shared.document.owner.username }}
+            </p>
+
+            <p>
+                Shared on: {{ shared.granted_at }}
+            </p>
+
+            {% if shared.permission == 'view' %}
+
+                <p style="color: #facc15;">
+                    🔒 View Only
+                </p>
+
+            {% elif shared.permission == 'download' %}
+
+                <p style="color: #4ade80;">
+                    🔓 View and Download
+                </p>
+
+            {% endif %}
+
+            <p>
+                <a href="{% url 'preview_document' shared.document.id %}">
+                    View PDF
+                </a>
+            </p>
+
+            {% if shared.permission == 'download' %}
+
+                <p>
+                    <a href="{% url 'download_document' shared.document.id %}">
+                        Download PDF
+                    </a>
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No documents have been shared with you.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <h2>Activity History</h2>
+
+    <p style="color: #94a3b8;">
+        Your latest 50 security and document activities.
+    </p>
+
+    <div style="overflow-x: auto;">
+
+        <table style="
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            text-align: left;
+        ">
+
+            <thead>
+
+                <tr style="background: #1e293b;">
+
+                    <th style="padding: 12px;">
+                        User
+                    </th>
+
+                    <th style="padding: 12px;">
+                        Document
+                    </th>
+
+                    <th style="padding: 12px;">
+                        Action
+                    </th>
+
+                    <th style="padding: 12px;">
+                        Description
+                    </th>
+
+                    <th style="padding: 12px;">
+                        IP Address
+                    </th>
+
+                    <th style="padding: 12px;">
+                        Date & Time
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for log in activity_logs %}
+
+                    <tr style="border-bottom: 1px solid #334155;">
+
+                        <td style="padding: 12px;">
+
+                            {{ log.user.username|default:"Unknown" }}
+
+                        </td>
+
+                        <td style="padding: 12px;">
+
+                            {% if log.action == 'access_denied' %}
+
+                                Restricted Document
+
+                            {% elif log.document %}
+
+                                {{ log.document.title }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+                        <td style="padding: 12px;">
+
+                            <span class="audit-badge audit-{{ log.action }}">
+
+                                {{ log.get_action_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td style="padding: 12px;">
+
+                            {% if log.action == 'access_denied' %}
+
+                                Unauthorized access attempt blocked.
+
+                            {% else %}
+
+                                {{ log.description }}
+
+                            {% endif %}
+
+                        </td>
+
+                        <td style="padding: 12px;">
+
+                            {{ log.ip_address|default:"—" }}
+
+                        </td>
+
+                        <td style="padding: 12px;">
+
+                            {{ log.timestamp|date:"d M Y, h:i:s A" }}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="6"
+                            style="padding: 20px; text-align: center;">
+
+                            No activity recorded yet.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
