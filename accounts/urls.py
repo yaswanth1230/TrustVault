@@ -19,7 +19,8 @@ urlpatterns = [
     path('login/',
          django_auth.LoginView.as_view(
              template_name='accounts/login.html',
-             authentication_form=EmailLoginForm
+             authentication_form=EmailLoginForm,
+             redirect_authenticated_user=True
          ),
          name='login'),
 
