@@ -87,49 +87,6 @@
     </div>
 </section>
 
-<section class="panel">
-
-    <div class="section-heading">
-        <div>
-            <h2>Recent Security Activity</h2>
-            <p>Latest events in your workspace.</p>
-        </div>
-        <a href="#audit-logs">View all activity →</a>
-    </div>
-
-    {% for log in recent_activity %}
-
-    <div class="activity-item">
-        <div class="stat-icon blue">✓</div>
-
-        <div class="activity-info">
-            <strong>{{ log.get_action_display }}</strong>
-
-            <p>
-                {% if log.action == 'access_denied' %}
-                    Unauthorized access attempt blocked.
-                {% else %}
-                    {{ log.description }}
-                {% endif %}
-            </p>
-
-            <small>
-                {{ log.user.username|default:"Unknown" }}
-                · {{ log.timestamp|date:"d M Y, h:i A" }}
-            </small>
-        </div>
-
-        <span class="badge audit-{{ log.action }}">
-            {{ log.get_action_display }}
-        </span>
-    </div>
-
-    {% empty %}
-        <div class="empty-state">No recent activity.</div>
-    {% endfor %}
-
-</section>
-
 <section class="panel" id="my-documents">
 
     <div class="section-heading">
@@ -337,6 +294,49 @@
         </table>
 
     </div>
+
+</section>
+
+<section class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Security Activity</h2>
+            <p>Latest events in your workspace.</p>
+        </div>
+        <a href="#audit-logs">View all activity →</a>
+    </div>
+
+    {% for log in recent_activity %}
+
+    <div class="activity-item">
+        <div class="stat-icon blue">✓</div>
+
+        <div class="activity-info">
+            <strong>{{ log.get_action_display }}</strong>
+
+            <p>
+                {% if log.action == 'access_denied' %}
+                    Unauthorized access attempt blocked.
+                {% else %}
+                    {{ log.description }}
+                {% endif %}
+            </p>
+
+            <small>
+                {{ log.user.username|default:"Unknown" }}
+                · {{ log.timestamp|date:"d M Y, h:i A" }}
+            </small>
+        </div>
+
+        <span class="badge audit-{{ log.action }}">
+            {{ log.get_action_display }}
+        </span>
+    </div>
+
+    {% empty %}
+        <div class="empty-state">No recent activity.</div>
+    {% endfor %}
 
 </section>
 
