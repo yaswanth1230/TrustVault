@@ -152,3 +152,23 @@ HSTS subdomain and preload settings remain deferred.
 
 No claim is made that every production security scenario
 has been manually tested.
+
+## TrustVault 2.1 AI-Assisted Development
+
+AI assisted with email verification, password recovery,
+email-based sharing, account settings and security tests.
+
+Issues identified during development:
+
+- Persistent database storage was not activated in settings.
+  The storage backend configuration was restored.
+- Rotating Django SECRET_KEY would invalidate historical audit hashes.
+  Independent audit keys and a historical record boundary were added.
+- An interactive rotation command displayed secret values.
+  The exposed active keys were rotated again without printing them.
+- The audit verification test initially failed because test database
+  IDs overlapped the historical record boundary.
+  Test-specific settings corrected the issue.
+
+Final local result: 68 automated tests passed and
+24 historical audit records verified.

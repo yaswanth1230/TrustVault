@@ -206,3 +206,34 @@ if os.getenv("DATABASE_URL"):
         conn_health_checks=True,
         ssl_require=True,
     )
+
+
+# Persistent private document storage
+STORAGES = {
+    "default": {
+        "BACKEND": (
+            "documents.storage.DatabasePDFStorage"
+            if os.getenv("DATABASE_URL")
+            else "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
+    },
+}
+
+
+# Independent audit signing keys
+AUDIT_HMAC_KEY = os.getenv(
+    "AUDIT_HMAC_KEY", SECRET_KEY
+)
+
+AUDIT_LEGACY_HMAC_KEY = os.getenv(
+    "AUDIT_LEGACY_HMAC_KEY", ""
+)
+
+AUDIT_LEGACY_MAX_ID = int(
+    os.getenv("AUDIT_LEGACY_MAX_ID", "0")
+)

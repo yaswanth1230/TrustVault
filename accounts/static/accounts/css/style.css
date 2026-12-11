@@ -879,3 +879,65 @@ hr {
         padding: 10px;
     }
 }
+
+.account-card {
+    max-width: 640px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 24px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.account-card label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.account-card input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.account-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-button:hover {
+    background: #1d4ed8;
+}
+
+.verified-badge,
+.unverified-badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.verified-badge {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.unverified-badge {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+button[data-resend-otp]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}

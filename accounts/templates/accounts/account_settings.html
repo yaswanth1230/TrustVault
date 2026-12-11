@@ -1,0 +1,57 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Account Settings | TrustVault{% endblock %}
+
+{% block content %}
+
+<h1>Account Settings</h1>
+<p>Manage your account information and security.</p>
+
+<div class="account-card">
+
+    <h2>Personal Information</h2>
+
+    <p><strong>Username:</strong> {{ user.username }}</p>
+
+    {% if verified %}
+
+        <p><strong>Email:</strong> {{ verified.email }}</p>
+
+        <span class="verified-badge">✓ Email Verified</span>
+
+        <p>Your email is enabled for login, document sharing
+           and password recovery.</p>
+
+    {% else %}
+
+        <span class="unverified-badge">Email Not Verified</span>
+
+        <h2>Link Your Email</h2>
+
+        <p>Verify your email to enable secure password recovery
+           and email-based document sharing.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <p>
+                <label for="current_password">Current Password</label>
+                <input type="password"
+                       name="current_password"
+                       id="current_password"
+                       autocomplete="current-password"
+                       required>
+            </p>
+
+            <button class="account-button" type="submit">
+                Send Verification Code
+            </button>
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

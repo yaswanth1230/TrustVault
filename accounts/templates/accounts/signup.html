@@ -16,12 +16,12 @@
         <div class="auth-form">
 
             <h1>Create your account</h1>
-            <p>Start managing your documents securely.</p>
+            <p>Create your account and verify your email address.</p>
 
             <form method="post">
                 {% csrf_token %}
                 {{ form.as_p }}
-                <button class="submit-button" type="submit">Create account</button>
+                <button class="submit-button" type="submit">Send Verification Code</button>
             </form>
 
             <p>

@@ -120,3 +120,27 @@ Production deployment completed and website accessibility
 was confirmed by the developer.
 
 Full manual production security testing remains incomplete.
+
+## Email Authentication Security
+
+- OTPs expire after five minutes.
+- OTPs are hashed with an additional secret-key HMAC.
+- OTPs are bound to session, account and purpose.
+- Successful OTPs cannot be reused.
+- Maximum five incorrect attempts per code.
+- Server-side resend cooldown and request rate limits.
+- Password reset authorization expires after five minutes.
+- Existing account email linking requires the current password.
+- Email-based sharing resolves verified email addresses.
+
+### Remaining Limitations
+
+- Production PostgreSQL and email delivery require live testing.
+- Password login does not yet have dedicated application rate limiting.
+- Password recovery response timing may reveal account existence.
+- Privileged database administrators remain outside the audit threat boundary.
+- Historical audit keys were exposed during local development.
+  Historical hash verification cannot prove authenticity against
+  someone possessing those keys.
+- No external audit-chain checkpoint is implemented.
+- Existing filesystem uploads are not automatically migrated to database storage.

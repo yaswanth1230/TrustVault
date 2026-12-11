@@ -3,6 +3,7 @@ import pymupdf
 from django import forms
 from django.contrib.auth import get_user_model
 from .models import Document, DocumentPermission
+from accounts.models import VerifiedEmail
 
 
 User = get_user_model()
@@ -81,11 +82,11 @@ class DocumentUploadForm(forms.ModelForm):
 class DocumentShareForm(forms.Form):
 
     username = forms.CharField(
-        max_length=150,
-        label="Share with username",
+        max_length=254,
+        label="Share with Username or Email",
         widget=forms.TextInput(
             attrs={
-                'placeholder': 'Enter username'
+                'placeholder': 'Enter username or verified email'
             }
         )
     )
@@ -101,17 +102,34 @@ class DocumentShareForm(forms.Form):
 
     def clean_username(self):
 
-        username = self.cleaned_data['username'].strip()
+        identifier = self.cleaned_data['username'].strip()
 
-        try:
-            user = User.objects.get(
-                username=username,
-                is_active=True
-            )
+        user = User.objects.filter(
+            username=identifier,
+            is_active=True
+        ).first()
 
-        except User.DoesNotExist:
+        if '@' in identifier:
+
+            verified = VerifiedEmail.objects.select_related(
+                'user'
+            ).filter(
+                email=identifier.lower(),
+                user__is_active=True
+            ).first()
+
+            if verified:
+
+                if user and user.pk != verified.user_id:
+                    raise forms.ValidationError(
+                        "Ambiguous recipient. Use their username."
+                    )
+
+                user = verified.user
+
+        if user is None:
             raise forms.ValidationError(
-                "User not found."
+                "User not found. Enter a valid username or verified email."
             )
 
         if user == self.owner:

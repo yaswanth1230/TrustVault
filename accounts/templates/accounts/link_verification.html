@@ -1,0 +1,45 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Verify Email | TrustVault{% endblock %}
+
+{% block content %}
+
+<h1>Verify Your Email</h1>
+
+<div class="account-card">
+
+    <h2>Email Verification</h2>
+
+    <p>Enter the six-digit verification code sent to your email.</p>
+
+    {% if error %}
+        <p role="status">{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button class="account-button" type="submit">
+            Verify Email
+        </button>
+    </form>
+
+    <form method="post" style="margin-top:16px">
+        {% csrf_token %}
+
+        <button class="account-button"
+                name="action"
+                value="resend" data-resend-otp
+                type="submit">
+            Resend Code
+        </button>
+    </form>
+
+    <p>Codes expire after 5 minutes.</p>
+
+    <a href="{% url 'account_settings' %}">Back to Settings</a>
+
+</div>
+
+{% endblock %}

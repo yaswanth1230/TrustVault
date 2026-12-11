@@ -122,3 +122,28 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("hashchange", updateNavigation);
 
 });
+
+
+// OTP resend countdown
+document.addEventListener("DOMContentLoaded", function () {
+    const button = document.querySelector("[data-resend-otp]");
+
+    if (!button) return;
+
+    let remaining = 60;
+
+    button.disabled = true;
+    button.textContent = `Resend Code (${remaining}s)`;
+
+    const timer = setInterval(function () {
+        remaining--;
+
+        if (remaining <= 0) {
+            clearInterval(timer);
+            button.disabled = false;
+            button.textContent = "Resend Code";
+        } else {
+            button.textContent = `Resend Code (${remaining}s)`;
+        }
+    }, 1000);
+});

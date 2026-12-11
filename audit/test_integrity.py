@@ -3,11 +3,15 @@ from io import StringIO
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import DatabaseError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from audit.models import AuditLog, GENESIS_HASH
 
 
+@override_settings(
+    AUDIT_LEGACY_MAX_ID=0,
+    AUDIT_LEGACY_HMAC_KEY=""
+)
 class AuditIntegrityTests(TestCase):
 
     def setUp(self):

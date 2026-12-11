@@ -1,4 +1,5 @@
 import hmac
+from django.conf import settings
 
 from django.core.management.base import BaseCommand, CommandError
 from audit.models import AuditLog, calculate_hash, GENESIS_HASH
@@ -20,7 +21,17 @@ class Command(BaseCommand):
                     f"Broken audit chain at record {entry.id}"
                 )
 
-            expected_hash = calculate_hash(entry)
+            key = settings.AUDIT_HMAC_KEY
+
+            if entry.id <= settings.AUDIT_LEGACY_MAX_ID:
+                key = settings.AUDIT_LEGACY_HMAC_KEY
+
+                if not key:
+                    raise CommandError(
+                        "Legacy audit verification key missing."
+                    )
+
+            expected_hash = calculate_hash(entry, key=key)
 
             if not hmac.compare_digest(
                 entry.entry_hash,

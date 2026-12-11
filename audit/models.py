@@ -10,7 +10,7 @@ from django.utils import timezone
 GENESIS_HASH = '0' * 64
 
 
-def calculate_hash(entry):
+def calculate_hash(entry, key=None):
     payload = json.dumps(
         {
             'user_id': entry.user_id,
@@ -26,7 +26,7 @@ def calculate_hash(entry):
     )
 
     return hmac.new(
-        settings.SECRET_KEY.encode(),
+        (key or settings.AUDIT_HMAC_KEY).encode(),
         payload.encode(),
         hashlib.sha256
     ).hexdigest()

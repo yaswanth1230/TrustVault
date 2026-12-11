@@ -114,3 +114,22 @@ All 53 local automated tests passed.
 Production deployment completed.
 The public application is accessible.
 Full manual live security verification remains incomplete.
+
+## TrustVault 2.1
+
+- Mandatory email verification for new registrations.
+- Real six-digit email OTP delivery using Brevo.
+- Login using username or verified email.
+- OTP-based password recovery.
+- Existing account email verification.
+- Document sharing using username or verified email.
+- Persistent private PDF storage with PostgreSQL.
+- Independent audit signing keys.
+
+### Testing
+
+All 68 automated tests passed locally using SQLite.
+All 24 existing local audit records passed integrity verification.
+
+Production deployment requires BREVO_API_KEY,
+BREVO_SENDER_EMAIL and secure environment-specific keys.
