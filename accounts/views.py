@@ -65,6 +65,18 @@ def dashboard(request):
         {
             'owned_documents': owned_documents,
             'shared_documents': shared_documents,
-            'activity_logs': activity_logs
+            'activity_logs': activity_logs,
+            'recent_activity': activity_logs[:5],
+            'total_documents': owned_documents.count(),
+            'total_shared': shared_documents.count(),
+            'active_shares': DocumentPermission.objects.filter(
+                document__owner=request.user,
+                document__is_deleted=False,
+                permission__in=['view', 'download']
+            ).count(),
+            'total_downloads': activity_logs.filter(
+                action='download',
+                document__owner=request.user
+            ).count()
         }
     )

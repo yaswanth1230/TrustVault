@@ -1,29 +1,44 @@
 {% extends 'accounts/base.html' %}
 
-{% block content %}
+{% block title %}Sign In | TrustVault{% endblock %}
 
-<div class="container">
+{% block auth_content %}
 
-    <h1>Welcome Back</h1>
+<div class="auth-layout">
 
-    <p>Sign in to your TrustVault account.</p>
+    <section class="auth-left">
 
-    <form method="post">
+        <a class="brand" href="{% url 'login' %}">
+            <span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            TrustVault
+        </a>
 
-        {% csrf_token %}
+        <div class="auth-form">
 
-        {{ form.as_p }}
+            <h1>Welcome back</h1>
+            <p>Sign in to your secure workspace.</p>
 
-        <button class="submit-button" type="submit">
-            Login
-        </button>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="submit-button" type="submit">Sign in</button>
+            </form>
 
-    </form>
+            <p>
+                Don't have an account?
+                <a href="{% url 'signup' %}"><strong>Create account</strong></a>
+            </p>
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'signup' %}">Create Account</a>
-    </p>
+        </div>
+
+        <div class="auth-footer">
+            TrustVault &copy; 2026 | Secure Sharing. Controlled Access.
+        </div>
+
+    </section>
+
+    {% include 'accounts/auth_features.html' %}
 
 </div>
 

@@ -1,62 +1,96 @@
 {% extends 'accounts/base.html' %}
 
+{% block title %}Secure PDF Viewer | TrustVault{% endblock %}
+
 {% block content %}
 
-<div class="container" style="max-width: 1000px;">
+<div class="page-heading">
+    <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
+    <h1>Secure Document Viewer</h1>
+    <p>Preview your authorized PDF document.</p>
+</div>
 
-    <h1>📄 {{ document.title }}</h1>
+<section class="panel viewer-toolbar">
 
-    <p>Secure Document Preview</p>
+    <div class="file-name">
 
-    <p>Total Pages: {{ total_pages }}</p>
+        <span class="file-icon">PDF</span>
 
-    <a href="{% url 'dashboard' %}"
-       class="submit-button">
-        Back to Dashboard
-    </a>
+        <div>
+            <h2>{{ document.title }}</h2>
+            <small>{{ total_pages }} page{{ total_pages|pluralize }}</small>
+        </div>
 
-    {% if can_download %}
+    </div>
 
-        <a href="{% url 'download_document' document.id %}"
-           class="submit-button">
-            Download PDF
-        </a>
+    <div class="viewer-actions">
 
-    {% else %}
+        {% if can_download %}
 
-        <p style="color: #facc15;">
-            🔒 View Only - Download not permitted
-        </p>
+            <span class="badge green">Download Allowed</span>
 
-    {% endif %}
+            <a class="button" href="{% url 'download_document' document.id %}">
+                Download PDF
+            </a>
 
-    <hr>
+        {% else %}
+
+            <span class="badge orange">
+                View Only - Download not permitted
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+<section class="pdf-viewer">
+
+    <div class="viewer-navigation">
+
+        <label for="page-selector">Jump to page</label>
+
+        <select id="page-selector">
+
+            {% with ''|center:total_pages as pages %}
+
+                {% for page in pages %}
+                    <option value="{{ forloop.counter }}">
+                        Page {{ forloop.counter }}
+                    </option>
+                {% endfor %}
+
+            {% endwith %}
+
+        </select>
+
+        <span>{{ total_pages }} pages</span>
+
+    </div>
 
     {% with ''|center:total_pages as pages %}
 
         {% for page in pages %}
 
-            <div style="margin: 25px 0;">
+            <article class="pdf-page" id="page-{{ forloop.counter }}">
 
-                <h3>Page {{ forloop.counter }}</h3>
+                <div class="page-number">
+                    Page {{ forloop.counter }} of {{ total_pages }}
+                </div>
 
                 <img
                     src="{% url 'preview_page' document.id forloop.counter %}"
                     alt="PDF Page {{ forloop.counter }}"
                     loading="lazy"
-                    style="
-                        width: 100%;
-                        border: 1px solid #334155;
-                        border-radius: 8px;
-                    "
                 >
 
-            </div>
+            </article>
 
         {% endfor %}
 
     {% endwith %}
 
-</div>
+</section>
 
 {% endblock %}

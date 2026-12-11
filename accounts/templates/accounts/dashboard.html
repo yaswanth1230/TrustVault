@@ -1,319 +1,336 @@
 {% extends 'accounts/base.html' %}
 
+{% block title %}Dashboard | TrustVault{% endblock %}
+
 {% block content %}
 
-<style>
-
-    .audit-badge {
-        display: inline-block;
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-weight: bold;
-        background-color: #1e3a8a;
-        color: #93c5fd;
-    }
-
-    .audit-upload,
-    .audit-download {
-        background-color: #14532d;
-        color: #86efac;
-    }
-
-    .audit-view,
-    .audit-share,
-    .audit-login,
-    .audit-logout {
-        background-color: #1e3a8a;
-        color: #93c5fd;
-    }
-
-    .audit-revoke,
-    .audit-permission_change {
-        background-color: #713f12;
-        color: #fde047;
-    }
-
-    .audit-access_denied,
-    .audit-delete {
-        background-color: #7f1d1d;
-        color: #fca5a5;
-    }
-
-</style>
-
-<div class="container" style="max-width: 900px;">
-
-    <h1>Welcome, {{ user.username }}!</h1>
-
-    <p>Manage your private documents securely.</p>
-
+<section class="welcome-banner">
+    <div>
+        <span class="eyebrow">YOUR SECURE WORKSPACE</span>
+        <h1>Welcome back, {{ user.username }}!</h1>
+        <p>Manage, share and protect your confidential documents.</p>
+    </div>
     <a class="button" href="{% url 'upload_document' %}">
         + Upload Document
     </a>
+</section>
 
-    <hr>
+<section class="stats-grid">
 
-    <h2>My Documents</h2>
+    <a class="stat-card" href="#my-documents">
+        <div>
+            <span>Total Documents</span>
+            <strong>{{ total_documents }}</strong>
+            <small>Manage documents</small>
+        </div>
+        <div class="stat-icon blue">▤</div>
+    </a>
 
-    {% for document in owned_documents %}
+    <a class="stat-card" href="#shared-documents">
+        <div>
+            <span>Shared With Me</span>
+            <strong>{{ total_shared }}</strong>
+            <small>View shared files</small>
+        </div>
+        <div class="stat-icon purple">↗</div>
+    </a>
 
-        <div style="
-            padding: 20px;
-            margin: 15px 0;
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-        ">
+    <a class="stat-card" href="#my-documents">
+        <div>
+            <span>Active Shares</span>
+            <strong>{{ active_shares }}</strong>
+            <small>Manage permissions</small>
+        </div>
+        <div class="stat-icon orange">◎</div>
+    </a>
 
-            <h3>📄 {{ document.title }}</h3>
+    <a class="stat-card" href="#audit-logs">
+        <div>
+            <span>Total Downloads</span>
+            <strong>{{ total_downloads }}</strong>
+            <small>View activity logs</small>
+        </div>
+        <div class="stat-icon green">↓</div>
+    </a>
 
-            <p>
-                Uploaded: {{ document.uploaded_at }}
-            </p>
+</section>
 
-            <p style="color: #4ade80;">
-                🔒 Private Document
-            </p>
+<section class="panel">
+    <h2>Quick Actions</h2>
 
-            <div style="
-                display: flex;
-                gap: 15px;
-                flex-wrap: wrap;
-            ">
+    <div class="quick-grid">
 
-                <a href="{% url 'preview_document' document.id %}"
-                   class="submit-button">
-                    View PDF
-                </a>
-
-                <a href="{% url 'download_document' document.id %}"
-                   class="submit-button">
-                    Download PDF
-                </a>
-
-                <a href="{% url 'share_document' document.id %}"
-                   class="submit-button">
-                    Share Document
-                </a>
-
-                <form method="POST"
-                      action="{% url 'delete_document' document.id %}"
-                      style="margin: 0;"
-                      onsubmit="return confirm('Are you sure you want to delete this document?');">
-
-                    {% csrf_token %}
-
-                    <button type="submit"
-                            class="submit-button"
-                            style="background-color: #dc2626; color: white;">
-                        Delete Document
-                    </button>
-
-                </form>
-
+        <a class="quick-action" href="{% url 'upload_document' %}">
+            <div class="stat-icon blue">↑</div>
+            <div>
+                <strong>Upload Document</strong>
+                <p>Add a new PDF to your private workspace.</p>
             </div>
+        </a>
 
+        <a class="quick-action" href="#my-documents">
+            <div class="stat-icon purple">▤</div>
+            <div>
+                <strong>Manage Documents</strong>
+                <p>View files and manage access permissions.</p>
+            </div>
+        </a>
+
+        <a class="quick-action" href="#audit-logs">
+            <div class="stat-icon green">✓</div>
+            <div>
+                <strong>Security Activity</strong>
+                <p>Review your document audit history.</p>
+            </div>
+        </a>
+
+    </div>
+</section>
+
+<section class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Recent Security Activity</h2>
+            <p>Latest events in your workspace.</p>
+        </div>
+        <a href="#audit-logs">View all activity →</a>
+    </div>
+
+    {% for log in recent_activity %}
+
+    <div class="activity-item">
+        <div class="stat-icon blue">✓</div>
+
+        <div class="activity-info">
+            <strong>{{ log.get_action_display }}</strong>
+
+            <p>
+                {% if log.action == 'access_denied' %}
+                    Unauthorized access attempt blocked.
+                {% else %}
+                    {{ log.description }}
+                {% endif %}
+            </p>
+
+            <small>
+                {{ log.user.username|default:"Unknown" }}
+                · {{ log.timestamp|date:"d M Y, h:i A" }}
+            </small>
         </div>
 
+        <span class="badge audit-{{ log.action }}">
+            {{ log.get_action_display }}
+        </span>
+    </div>
+
     {% empty %}
-
-        <p>No documents uploaded yet.</p>
-
+        <div class="empty-state">No recent activity.</div>
     {% endfor %}
 
-    <hr>
+</section>
 
-    <h2>Shared With Me</h2>
+<section class="panel" id="my-documents">
 
-    {% for shared in shared_documents %}
-
-        <div style="
-            padding: 20px;
-            margin: 15px 0;
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-        ">
-
-            <h3>📄 {{ shared.document.title }}</h3>
-
-            <p>
-                Shared by: {{ shared.document.owner.username }}
-            </p>
-
-            <p>
-                Shared on: {{ shared.granted_at }}
-            </p>
-
-            {% if shared.permission == 'view' %}
-
-                <p style="color: #facc15;">
-                    🔒 View Only
-                </p>
-
-            {% elif shared.permission == 'download' %}
-
-                <p style="color: #4ade80;">
-                    🔓 View and Download
-                </p>
-
-            {% endif %}
-
-            <p>
-                <a href="{% url 'preview_document' shared.document.id %}">
-                    View PDF
-                </a>
-            </p>
-
-            {% if shared.permission == 'download' %}
-
-                <p>
-                    <a href="{% url 'download_document' shared.document.id %}">
-                        Download PDF
-                    </a>
-                </p>
-
-            {% endif %}
-
+    <div class="section-heading">
+        <div>
+            <h2>My Documents</h2>
+            <p>Manage your privately stored PDF files.</p>
         </div>
+        <a class="button" href="{% url 'upload_document' %}">
+            + Upload
+        </a>
+    </div>
 
-    {% empty %}
+    <div class="table-toolbar">
+        <input type="search"
+               aria-label="Search my documents"
+               placeholder="Search documents..."
+               data-search="owned-table">
+        <span class="badge blue">{{ total_documents }} documents</span>
+    </div>
 
-        <p>No documents have been shared with you.</p>
+    <div class="table-wrap">
 
-    {% endfor %}
-
-    <hr>
-
-    <h2>Activity History</h2>
-
-    <p style="color: #94a3b8;">
-        Your security activities and the audit history of documents you own.
-    </p>
-
-    <div style="overflow-x: auto;">
-
-        <table style="
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-            text-align: left;
-        ">
-
+        <table class="data-table" id="owned-table">
             <thead>
-
-                <tr style="background: #1e293b;">
-
-                    <th style="padding: 12px;">
-                        User
-                    </th>
-
-                    <th style="padding: 12px;">
-                        Document
-                    </th>
-
-                    <th style="padding: 12px;">
-                        Action
-                    </th>
-
-                    <th style="padding: 12px;">
-                        Description
-                    </th>
-
-                    <th style="padding: 12px;">
-                        IP Address
-                    </th>
-
-                    <th style="padding: 12px;">
-                        Date & Time
-                    </th>
-
+                <tr>
+                    <th>Document Name</th>
+                    <th>Uploaded</th>
+                    <th>Access</th>
+                    <th>Actions</th>
                 </tr>
-
             </thead>
 
             <tbody>
 
-                {% for log in activity_logs %}
+            {% for document in owned_documents %}
 
-                    <tr style="border-bottom: 1px solid #334155;">
+                <tr data-document-row>
+                    <td>
+                        <div class="file-name">
+                            <span class="file-icon">PDF</span>
+                            <div>
+                                <strong>{{ document.title }}</strong>
+                                <small>PDF Document</small>
+                            </div>
+                        </div>
+                    </td>
 
-                        <td style="padding: 12px;">
+                    <td>{{ document.uploaded_at|date:"d M Y" }}</td>
 
-                            {{ log.user.username|default:"Unknown" }}
+                    <td>
+                        <span class="badge green">Owner</span>
+                    </td>
 
-                        </td>
+                    <td>
+                        <div class="row-actions">
 
-                        <td style="padding: 12px;">
+                            <a class="action-button"
+                               href="{% url 'preview_document' document.id %}">
+                                View PDF
+                            </a>
 
-                            {% if log.action == 'access_denied' %}
+                            <a class="action-button"
+                               href="{% url 'download_document' document.id %}">
+                                Download PDF
+                            </a>
 
-                                Restricted Document
+                            <a class="action-button"
+                               href="{% url 'share_document' document.id %}">
+                                Share Document
+                            </a>
 
-                            {% elif log.document %}
+                            <form method="post"
+                                  action="{% url 'delete_document' document.id %}"
+                                  data-confirm="Delete this document?">
 
-                                {{ log.document.title }}
+                                {% csrf_token %}
 
-                            {% else %}
+                                <button class="action-button danger" type="submit">
+                                    Delete Document
+                                </button>
 
-                                —
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No documents uploaded yet.
+                        <a href="{% url 'upload_document' %}">Upload your first PDF</a>
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel" id="shared-documents">
+
+    <div class="section-heading">
+        <div>
+            <h2>Shared With Me</h2>
+            <p>Documents other users have shared with you.</p>
+        </div>
+    </div>
+
+    <div class="table-toolbar">
+
+        <input type="search"
+               aria-label="Search shared documents"
+               placeholder="Search shared documents..."
+               data-search="shared-table">
+
+        <select aria-label="Filter by permission"
+                data-filter="shared-table">
+            <option value="">All Permissions</option>
+            <option value="view">View Only</option>
+            <option value="download">View and Download</option>
+        </select>
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table class="data-table" id="shared-table">
+
+            <thead>
+                <tr>
+                    <th>Document Name</th>
+                    <th>Shared By</th>
+                    <th>Permission</th>
+                    <th>Shared On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for shared in shared_documents %}
+
+                <tr data-document-row
+                    data-permission="{{ shared.permission }}">
+
+                    <td>
+                        <div class="file-name">
+                            <span class="file-icon">PDF</span>
+                            <strong>{{ shared.document.title }}</strong>
+                        </div>
+                    </td>
+
+                    <td>{{ shared.document.owner.username }}</td>
+
+                    <td>
+                        {% if shared.permission == 'view' %}
+                            <span class="badge orange">View Only</span>
+                        {% elif shared.permission == 'download' %}
+                            <span class="badge green">View and Download</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ shared.granted_at|date:"d M Y" }}</td>
+
+                    <td>
+                        <div class="row-actions">
+
+                            <a class="action-button"
+                               href="{% url 'preview_document' shared.document.id %}">
+                                View PDF
+                            </a>
+
+                            {% if shared.permission == 'download' %}
+
+                                <a class="action-button"
+                                   href="{% url 'download_document' shared.document.id %}">
+                                    Download PDF
+                                </a>
 
                             {% endif %}
 
-                        </td>
+                        </div>
+                    </td>
 
-                        <td style="padding: 12px;">
+                </tr>
 
-                            <span class="audit-badge audit-{{ log.action }}">
+            {% empty %}
 
-                                {{ log.get_action_display }}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No documents have been shared with you.
+                    </td>
+                </tr>
 
-                            </span>
-
-                        </td>
-
-                        <td style="padding: 12px;">
-
-                            {% if log.action == 'access_denied' %}
-
-                                Unauthorized access attempt blocked.
-
-                            {% else %}
-
-                                {{ log.description }}
-
-                            {% endif %}
-
-                        </td>
-
-                        <td style="padding: 12px;">
-
-                            {{ log.ip_address|default:"—" }}
-
-                        </td>
-
-                        <td style="padding: 12px;">
-
-                            {{ log.timestamp|date:"d M Y, h:i:s A" }}
-
-                        </td>
-
-                    </tr>
-
-                {% empty %}
-
-                    <tr>
-
-                        <td colspan="6"
-                            style="padding: 20px; text-align: center;">
-
-                            No activity recorded yet.
-
-                        </td>
-
-                    </tr>
-
-                {% endfor %}
+            {% endfor %}
 
             </tbody>
 
@@ -321,6 +338,86 @@
 
     </div>
 
-</div>
+</section>
+
+<section class="panel" id="audit-logs">
+
+    <div class="section-heading">
+        <div>
+            <h2>Activity History</h2>
+            <p>Your security activities and the audit history of documents you own.</p>
+        </div>
+        <span class="badge green">Audit Trail</span>
+    </div>
+
+    <div class="table-wrap">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Document</th>
+                    <th>Action</th>
+                    <th>Description</th>
+                    <th>IP Address</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for log in activity_logs %}
+
+                <tr>
+                    <td>{{ log.user.username|default:"Unknown" }}</td>
+
+                    <td>
+                        {% if log.action == 'access_denied' %}
+                            Restricted Document
+                        {% elif log.document %}
+                            {{ log.document.title }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="badge audit-{{ log.action }}">
+                            {{ log.get_action_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if log.action == 'access_denied' %}
+                            Unauthorized access attempt blocked.
+                        {% else %}
+                            {{ log.description }}
+                        {% endif %}
+                    </td>
+
+                    <td>{{ log.ip_address|default:"—" }}</td>
+
+                    <td>{{ log.timestamp|date:"d M Y, h:i:s A" }}</td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No activity recorded yet.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
 {% endblock %}

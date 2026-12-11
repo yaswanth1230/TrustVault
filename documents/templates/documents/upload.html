@@ -1,32 +1,61 @@
 {% extends 'accounts/base.html' %}
 
+{% block title %}Upload Document | TrustVault{% endblock %}
+
 {% block content %}
 
-<div class="container">
-
+<div class="page-heading">
+    <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
     <h1>Upload Document</h1>
+    <p>Add a confidential PDF to your private workspace.</p>
+</div>
 
-    <p>Upload a private document to your TrustVault.</p>
+<div class="document-layout">
 
-    <form method="post" enctype="multipart/form-data">
+    <section class="panel">
 
-        {% csrf_token %}
+        <div class="section-heading">
+            <div>
+                <h2>Document Details</h2>
+                <p>Select a PDF and provide its title.</p>
+            </div>
+            <span class="badge green">Private Storage</span>
+        </div>
 
-        {{ form.as_p }}
+        <form method="post" enctype="multipart/form-data">
 
-        <p>Supported format: PDF (Maximum 10 MB)</p>
+            {% csrf_token %}
 
-        <button class="submit-button" type="submit">
-            Upload Document
-        </button>
+            {{ form.as_p }}
 
-    </form>
+            <div class="upload-info">
+                <div class="large-icon">↑</div>
+                <h3>Supported file format: PDF</h3>
+                <p>Maximum file size: 10 MB</p>
+                <p>Your document will be validated before storage.</p>
+            </div>
 
-    <p>
-        <a href="{% url 'dashboard' %}">
-            Back to Dashboard
-        </a>
-    </p>
+            <button type="submit" class="submit-button">
+                Upload Document
+            </button>
+
+        </form>
+
+    </section>
+
+    <aside class="panel security-panel">
+
+        <div class="stat-icon green">✓</div>
+        <h2>Private by default</h2>
+
+        <p>Only authorized users can access your uploaded documents.</p>
+
+        <div class="security-point">✓ PDF validation</div>
+        <div class="security-point">✓ Private document storage</div>
+        <div class="security-point">✓ Controlled access permissions</div>
+        <div class="security-point">✓ Activity audit logging</div>
+
+    </aside>
 
 </div>
 

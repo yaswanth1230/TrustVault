@@ -1,147 +1,83 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TrustVault | Secure Document Sharing</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #0b1120;
-            color: #f1f5f9;
-            min-height: 100vh;
-        }
-
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            padding: 20px 6%;
-            background: #111827;
-            border-bottom: 1px solid #334155;
-        }
-
-        .logo {
-            font-size: 26px;
-            font-weight: bold;
-            color: #38bdf8;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 480px;
-            margin: 60px auto;
-            padding: 35px;
-            background: #111827;
-            border: 1px solid #334155;
-            border-radius: 18px;
-        }
-
-        h1, h2 {
-            color: #ffffff;
-        }
-
-        p {
-            color: #94a3b8;
-            line-height: 1.6;
-        }
-
-        label {
-            display: block;
-            margin-top: 15px;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            margin-top: 8px;
-            background: #0f172a;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            color: white;
-        }
-
-        button, .button {
-            display: inline-block;
-            padding: 12px 22px;
-            background: #0284c7;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 15px;
-        }
-
-        button:hover {
-            background: #0369a1;
-        }
-
-        .submit-button {
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        a {
-            color: #38bdf8;
-            text-decoration: none;
-        }
-
-        .helptext {
-            font-size: 12px;
-            color: #94a3b8;
-        }
-
-        .errorlist {
-            color: #f87171;
-            font-size: 14px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            color: #64748b;
-            font-size: 13px;
-        }
-    </style>
+    <title>{% block title %}TrustVault{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/style.css' %}">
+    <script defer src="{% static 'accounts/js/app.js' %}"></script>
 </head>
-
 <body>
 
-    <nav>
-        <a class="logo" href="{% url 'dashboard' %}">
-            🔐 TrustVault
+{% if user.is_authenticated %}
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a class="brand" href="{% url 'dashboard' %}">
+            <span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            TrustVault
         </a>
 
-        {% if user.is_authenticated %}
+        <div class="workspace-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="{% url 'dashboard' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></a>
+            <a href="{% url 'dashboard' %}#my-documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg><span>My Documents</span></a>
+            <a href="{% url 'dashboard' %}#shared-documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4M9 14l6 4"/></svg><span>Shared With Me</span></a>
+            <a href="{% url 'upload_document' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg><span>Upload Document</span></a>
+            <a href="{% url 'dashboard' %}#audit-logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/></svg><span>Audit Logs</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="security-status">
+                <span class="status-dot"></span>
+                Secure workspace
+            </div>
+
+            <div class="profile">
+                <div class="avatar">
+                    {{ user.username|first|upper }}
+                </div>
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <small>Personal workspace</small>
+                </div>
+            </div>
+
             <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
-                <button type="submit">Logout</button>
+                <button class="logout-button" type="submit">Sign out</button>
             </form>
-        {% else %}
-            <div>
-                <a href="{% url 'login' %}">Login</a>
-                &nbsp; | &nbsp;
-                <a href="{% url 'signup' %}">Sign Up</a>
-            </div>
-        {% endif %}
-    </nav>
+        </div>
 
-    {% block content %}
-    {% endblock %}
+    </aside>
 
-    <footer>
-        TrustVault © 2026 | Secure Sharing. Controlled Access.
-    </footer>
+    <main class="main-area">
+        <header class="topbar">
+            <button type="button" class="menu-toggle" id="menu-toggle"
+                    aria-label="Toggle navigation" aria-controls="sidebar"
+                    aria-expanded="false">Menu</button>
+            <span>Personal Workspace</span>
+            <span class="secure-label">Secure Access</span>
+        </header>
+
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+
+        <footer>TrustVault &copy; 2026</footer>
+    </main>
+
+</div>
+
+{% else %}
+
+    {% block auth_content %}{% endblock %}
+
+{% endif %}
 
 </body>
 </html>

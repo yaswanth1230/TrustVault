@@ -1,89 +1,153 @@
 {% extends 'accounts/base.html' %}
 
+{% block title %}Manage Access | TrustVault{% endblock %}
+
 {% block content %}
 
-<div class="container" style="max-width: 900px;">
+<div class="page-heading">
+    <a href="{% url 'dashboard' %}#my-documents">← Back to Documents</a>
+    <h1>Manage Document Access</h1>
+    <p>Grant, update or revoke access to your document.</p>
+</div>
 
-    <h1>Share Document</h1>
+<section class="panel document-summary">
 
-    <p>Manage access to your private document.</p>
-
-    <h3>📄 {{ document.title }}</h3>
-
-    <hr>
-
-    <h2>Grant Access</h2>
-
-    <form method="post">
-
-        {% csrf_token %}
-
-        {{ form.as_p }}
-
-        <button type="submit" class="submit-button">
-            Share Document
-        </button>
-
-    </form>
-
-    <hr>
-
-    <h2>Current Permissions</h2>
-
-    {% for permission in permissions %}
-
-        <div style="
-            padding: 20px;
-            margin: 15px 0;
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 10px;
-        ">
-
-            <h3>👤 {{ permission.user.username }}</h3>
-
-            <p>
-                Permission:
-                {{ permission.get_permission_display }}
-            </p>
-
-            <p>
-                Granted: {{ permission.granted_at }}
-            </p>
-<form method="POST"
-      action="{% url 'revoke_access' document.id permission.id %}"
-      onsubmit="return confirm('Are you sure you want to revoke access?');">
-
-    {% csrf_token %}
-
-    <button type="submit"
-            style="
-                background: #dc2626;
-                color: white;
-                padding: 10px 20px;
-                border: none;
-                border-radius: 6px;
-                cursor: pointer;
-                margin-top: 10px;
-            ">
-        Revoke Access
-    </button>
-
-</form>
+    <div class="file-name">
+        <span class="file-icon">PDF</span>
+        <div>
+            <h2>{{ document.title }}</h2>
+            <small>Private PDF Document</small>
         </div>
+    </div>
 
-    {% empty %}
+    <span class="badge green">Owner</span>
 
-        <p>This document has not been shared with anyone.</p>
+</section>
 
-    {% endfor %}
+<div class="document-layout">
 
-    <hr>
+    <section class="panel">
 
-    <a href="{% url 'dashboard' %}">
-        Back to Dashboard
-    </a>
+        <h2>Grant Access</h2>
+        <p>Enter a registered username and choose a permission.</p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="submit-button">
+                Save Access Permission
+            </button>
+
+        </form>
+
+    </section>
+
+    <aside class="panel security-panel">
+
+        <h2>Permission Guide</h2>
+
+        <span class="badge orange">View Only</span>
+        <p>Allows secure PDF preview without the original PDF download option.</p>
+
+        <span class="badge green">View and Download</span>
+        <p>Allows both document preview and PDF download.</p>
+
+        <hr>
+
+        <p>Granting access again to an existing user updates their permission.</p>
+
+        <p>Revocation blocks future server access but cannot remove previously saved copies.</p>
+
+    </aside>
 
 </div>
+
+<section class="panel">
+
+    <div class="section-heading">
+        <div>
+            <h2>Current Permissions</h2>
+            <p>Manage users who have access to this document.</p>
+        </div>
+
+        <span class="badge blue">{{ permissions|length }} users</span>
+    </div>
+
+    <div class="table-wrap">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Permission</th>
+                    <th>Granted On</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for permission in permissions %}
+
+                <tr>
+
+                    <td>
+                        <div class="file-name">
+                            <span class="avatar">
+                                {{ permission.user.username|first|upper }}
+                            </span>
+                            <strong>{{ permission.user.username }}</strong>
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if permission.permission == 'view' %}
+                            <span class="badge orange">View Only</span>
+                        {% else %}
+                            <span class="badge green">
+                                {{ permission.get_permission_display }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ permission.granted_at|date:"d M Y, h:i A" }}</td>
+
+                    <td>
+                        <form method="post"
+                              action="{% url 'revoke_access' document.id permission.id %}"
+                              data-confirm="Revoke access for this user?">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="action-button danger">
+                                Revoke Access
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        This document has not been shared with anyone.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
 {% endblock %}
